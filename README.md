@@ -1,4 +1,4 @@
-# 🧠 Intelligent Document Processing Platform
+# 🧠 Smart Document Processing Platform
 
 An AI-powered Intelligent Document Processing (IDP) platform that automatically extracts structured information from unstructured documents using OCR and Google Gemini AI, stores the extracted data in PostgreSQL, and provides an interactive dashboard for document management and analytics.
 
