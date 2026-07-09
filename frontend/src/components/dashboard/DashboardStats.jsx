@@ -1,105 +1,109 @@
 import {
     Card,
     CardContent,
-    Grid,
+    Box,
+    Skeleton,
+    Stack,
     Typography
 } from "@mui/material";
+import CategoryIcon from "@mui/icons-material/Category";
+import CurrencyRupeeIcon from "@mui/icons-material/CurrencyRupee";
+import DescriptionIcon from "@mui/icons-material/Description";
+import TodayIcon from "@mui/icons-material/Today";
 
 function DashboardStats({ stats }) {
 
-    if (!stats) return null;
+    const formattedAmount = Number(stats?.total_amount || 0).toLocaleString();
+
+    const statCards = stats
+        ? [
+            { label: "Documents", value: stats.total_documents, icon: DescriptionIcon },
+            { label: "Amount", value: `Rs. ${formattedAmount}`, icon: CurrencyRupeeIcon },
+            { label: "Categories", value: stats.categories, icon: CategoryIcon },
+            { label: "Today", value: stats.today, icon: TodayIcon },
+        ]
+        : [
+            { label: "Documents", icon: DescriptionIcon },
+            { label: "Amount", icon: CurrencyRupeeIcon },
+            { label: "Categories", icon: CategoryIcon },
+            { label: "Today", icon: TodayIcon },
+        ];
 
     return (
 
-        <Grid
-            container
-            spacing={3}
+        <Box
             sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                    xs: "1fr",
+                    sm: "repeat(2, minmax(0, 1fr))",
+                    lg: "repeat(4, minmax(0, 1fr))",
+                },
+                gap: 3,
                 width: "100%",
                 mb: 4,
             }}
         >
 
-            <Grid item xs={12} sm={6} lg={3}>
-                <Card
-                    sx={{
-                        borderRadius: 3,
-                        height: 120,
-                    }}
-                >
-                    <CardContent>
-                        <Typography variant="h6">
-                            📄 Documents
-                        </Typography>
+            {statCards.map((stat) => {
+                const StatIcon = stat.icon;
 
-                        <Typography variant="h4">
-                            {stats.total_documents}
-                        </Typography>
-                    </CardContent>
-                </Card>
-            </Grid>
+                return (
+                    <Box key={stat.label}>
+                        <Card
+                            sx={{
+                                borderRadius: 1,
+                                height: 128,
+                                border: "1px solid",
+                                borderColor: "divider",
+                                boxShadow: "0 10px 30px rgba(16, 24, 40, 0.06)",
+                            }}
+                        >
+                            <CardContent>
+                                <Stack
+                                    direction="row"
+                                    alignItems="center"
+                                    spacing={1}
+                                >
+                                    <StatIcon color="primary" />
 
-            <Grid item xs={12} sm={6} lg={3}>
-                <Card
-                    sx={{
-                        borderRadius: 3,
-                        height: 120,
-                    }}
-                >
-                    <CardContent>
-                        <Typography variant="h6">
-                            💰 Amount
-                        </Typography>
+                                    <Typography variant="h6">
+                                        {stat.label}
+                                    </Typography>
+                                </Stack>
 
-                        <Typography variant="h4">
-                            ₹{stats.total_amount}
-                        </Typography>
-                    </CardContent>
-                </Card>
-            </Grid>
+                                {stats ? (
+                                    <Typography
+                                        sx={{
+                                            mt: 1,
+                                            fontSize: { xs: 26, xl: 28 },
+                                            lineHeight: 1.08,
+                                            fontWeight: 700,
+                                            whiteSpace: "nowrap",
+                                            overflow: "hidden",
+                                            textOverflow: "ellipsis",
+                                        }}
+                                    >
+                                        {stat.value}
+                                    </Typography>
+                                ) : (
+                                    <Skeleton
+                                        variant="text"
+                                        width="55%"
+                                        height={48}
+                                        sx={{ mt: 1 }}
+                                    />
+                                )}
+                            </CardContent>
+                        </Card>
+                    </Box>
+                );
+            })}
 
-            <Grid item xs={12} sm={6} lg={3}>
-                <Card
-                    sx={{
-                        borderRadius: 3,
-                        height: 120,
-                    }}
-                >
-                    <CardContent>
-                        <Typography variant="h6">
-                            🏥 Categories
-                        </Typography>
-
-                        <Typography variant="h4">
-                            {stats.categories}
-                        </Typography>
-                    </CardContent>
-                </Card>
-            </Grid>
-
-            <Grid item xs={12} sm={6} lg={3}>   
-                <Card
-                    sx={{
-                        borderRadius: 3,
-                        height: 120,
-                    }}
-                >
-                    <CardContent>
-                        <Typography variant="h6">
-                            📅 Today
-                        </Typography>
-
-                        <Typography variant="h4">
-                            {stats.today}
-                        </Typography>
-                    </CardContent>
-                </Card>
-            </Grid>
-
-        </Grid>
+        </Box>
 
     );
 
 }
 
-export default DashboardStats;  
+export default DashboardStats;

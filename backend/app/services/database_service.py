@@ -15,10 +15,11 @@ def save_raw_document(
         document_type,
         raw_text,
         file_path,
+        ocr_engine,
         extraction_status
     )
     VALUES
-    (%s,%s,%s,%s,%s)
+    (%s,%s,%s,%s,%s,%s)
     RETURNING id;
     """
 
@@ -31,6 +32,7 @@ def save_raw_document(
                 document_type,
                 raw_text,
                 file_path,
+                "PyMuPDF",
                 "Completed"
             )
         )
@@ -140,3 +142,104 @@ def get_recent_documents():
         })
 
     return documents
+
+
+def get_document_by_id(document_id):
+
+    query = """
+    SELECT
+        dr.id,
+        dr.document_name,
+        dr.document_type,
+        dr.upload_time,
+        dr.raw_text,
+        dr.file_path,
+        df.patient_name,
+        df.hospital_name,
+        df.invoice_number,
+        df.claim_number,
+        df.policy_number,
+        df.bill_amount,
+        df.document_category,
+        df.confidence_score
+    FROM document_raw dr
+    LEFT JOIN document_fields df
+    ON dr.id = df.document_id
+    WHERE dr.id = %s;
+    """
+
+    try:
+
+        cursor.execute(query, (document_id,))
+        row = cursor.fetchone()
+
+    except Exception as e:
+
+        conn.rollback()
+        print("get_document_by_id Error:", e)
+        raise
+
+    if not row:
+        return None
+
+    return {
+        "id": row[0],
+        "document_name": row[1],
+        "document_type": row[2],
+        "upload_time": str(row[3]),
+        "raw_text": row[4],
+        "file_path": row[5],
+        "patient_name": row[6],
+        "hospital_name": row[7],
+        "invoice_number": row[8],
+        "claim_number": row[9],
+        "policy_number": row[10],
+        "bill_amount": row[11],
+        "document_category": row[12],
+        "confidence_score": row[13],
+    }
+
+
+def delete_document(document_id):
+
+    try:
+
+        cursor.execute(
+            "DELETE FROM document_fields WHERE document_id = %s;",
+            (document_id,)
+        )
+
+        cursor.execute(
+            "DELETE FROM document_raw WHERE id = %s RETURNING file_path;",
+            (document_id,)
+        )
+
+        row = cursor.fetchone()
+        conn.commit()
+
+    except Exception as e:
+
+        conn.rollback()
+        print("delete_document Error:", e)
+        raise
+
+    return row[0] if row else None
+
+
+def replace_document_fields(document_id, extracted_data):
+
+    try:
+
+        cursor.execute(
+            "DELETE FROM document_fields WHERE document_id = %s;",
+            (document_id,)
+        )
+
+        conn.commit()
+        save_document_fields(document_id, extracted_data)
+
+    except Exception as e:
+
+        conn.rollback()
+        print("replace_document_fields Error:", e)
+        raise
